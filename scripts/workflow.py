@@ -13,7 +13,7 @@ import requests
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from catalog import CONVERTER, PAPERS, ROOT, SKILL, WORK, check_pdf, load_catalogue, load_evidence, load_method_index, pdf_path
+from catalog import CONVERTER, PAPERS, ROOT, SKILL, WORK, check_pdf, load_catalogue, load_evidence, load_method_index, pdf_path, verify_writing_tables
 from render_skill import build
 
 
@@ -100,6 +100,7 @@ LINKS = re.compile(r"\[([^\]\n]+)\]\((?:<([^>\n]+)>|([^()<>\n]+))\)")
 
 
 def verify(records, figures, required):
+    verify_writing_tables(records)
     pdf_count = 0
     for key, row in records.items():
         path = pdf_path(row)

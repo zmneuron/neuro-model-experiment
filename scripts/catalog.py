@@ -140,6 +140,54 @@ def load_method_index(records):
     return notes
 
 
+def verify_writing_tables(records):
+    """Check that each Excel view carries the current paper-level writing classifications."""
+    entries = {}
+    with (DATA / "方法与结果写作核对.csv").open(encoding="utf-8-sig", newline="") as source:
+        for row in csv.DictReader(source):
+            key = row["编号"]
+            if key in entries or key not in records or row["题名"] != records[key]["论文原标题"]:
+                raise ValueError(f"写作分类的编号或题名与文献清单不符：{key}")
+            entries[key] = row
+    if entries.keys() != records.keys():
+        raise ValueError("逐篇写作分类与文献清单的记录范围不一致")
+
+    common = ("方法写法主类", "结果对比主类", "结果对比兼类", "结果归类依据")
+    views = {
+        "论文总表.xlsx": [
+            ("论文总表", "总表序号", "有无实测与模型对照图", "结果图主标签（总表）"),
+            ("方法与结果分类", "编号", "本次核对的结果图呈现", "本次核对的结果图呈现"),
+            ("模型与实测对照", "编号", "本次核对的结果图呈现", "本次核对的结果图呈现"),
+        ],
+        "论文方法写法分类.xlsx": [
+            ("逐篇分类", "编号", "结果图主标签（总表）", "结果图主标签（总表）"),
+        ],
+    }
+    for filename, sheets in views.items():
+        book = load_workbook(DATA / filename, read_only=True, data_only=True)
+        try:
+            for sheet, id_field, figure_field, source_field in sheets:
+                rows = iter(book[sheet].values)
+                header = next(rows)
+                fields = {field: field for field in common}
+                fields[figure_field] = source_field
+                seen = set()
+                for values in rows:
+                    row = dict(zip(header, values))
+                    key = paper_id(row[id_field]) if id_field == "总表序号" else row[id_field]
+                    if key in seen or key not in entries:
+                        raise ValueError(f"{filename} 的“{sheet}”中编号重复或无对应记录：{key}")
+                    expected = entries[key]
+                    for field, source in fields.items():
+                        if (row[field] or "") != expected[source]:
+                            raise ValueError(f"{filename} 的“{sheet}”与逐篇分类不一致：{key}，{field}")
+                    seen.add(key)
+                if seen != entries.keys():
+                    raise ValueError(f"{filename} 的“{sheet}”未覆盖全部写作记录")
+        finally:
+            book.close()
+
+
 def check_pdf(path, row):
     if checksum(path) != row["SHA256"]:
         raise ValueError(f"PDF 与收录版本不同，请核对下载版本和图页：{path.name}")

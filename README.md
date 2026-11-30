@@ -22,11 +22,13 @@
 
 ![方法写法手绘图。实验如何获得真实数据，模型如何构建，数据怎样用于估参和检验，以及七种可辨认的写法。](docs/figures/writing-methods-experiment-model.png)
 
-709 条记录逐项列出。690 条研究中取得 605 篇可读正文，602 篇可归到具体写法。另有 3 篇正文的写作起点待核，85 篇只取得摘要。Excel 可按写法、分类依据和结果图类型筛选，并提供原文小节与写作句式。[下载逐篇分类 Excel](data/论文方法写法分类.xlsx) · [在线逐篇表](data/方法与结果写作核对.csv) · [查看七类写法与例句](.agents/skills/neuro-model-experiment/研究设计与写作.md#全部记录的方法写法分类) · [可编辑方法图](docs/figures/writing-methods-experiment-model.excalidraw)
+709 条记录逐项列出。690 条研究中取得 605 篇可读正文，602 篇可归到具体写法。另有 3 篇正文的写作起点待核，85 篇只取得摘要。总表和写法分类工作簿都可筛选方法写法、结果对比主类、图形和核对依据。逐篇记录附原文小节或图号，另有分类计数及写作示例。[下载逐篇分类 Excel](data/论文方法写法分类.xlsx) · [在线逐篇表](data/方法与结果写作核对.csv) · [查看七类写法与例句](.agents/skills/neuro-model-experiment/研究设计与写作.md#全部记录的方法写法分类) · [可编辑方法图](docs/figures/writing-methods-experiment-model.excalidraw)
 
 ## 论文结果部分怎么写
 
-结果段先交代模型输出与哪项实测量对应，再说明是逐点配对、比较两组各自的变化，还是在留出资料上评价预测。全表已标明 129 条同图直接对照、26 条分图对照、42 条定量评价图。P090 按同一空间位置比较实测与模型预测的膜电位变化，P160 则分别在模型和小鼠中比较各自的对照与干预。[P090 · 图6D](https://cdn.elifesciences.org/articles/73046/elife-73046-v3.pdf#page=14) · [P160 · 图8](https://ars.els-cdn.com/content/image/1-s2.0-S0893608023000564-gr8_lrg.jpg)
+结果段先交代模型输出与哪项实测量对应，再说明是逐点配对、比较两组各自的变化，还是在留出资料上评价预测。690 条研究记录中，476 条可按具体的模型–实测对比方式归类，214 条目前只确认了数据用途、比较线索或有待核实。就图形而言，165 条同图对照、25 条分图对照、49 条以定量评价图为主。结果归类依据区分了原图、图注和作者摘要。新增核对的面板与 PDF 页码可在“方法与结果分类”页按编号查阅。[在 Excel 中筛选方法与结果](data/论文总表.xlsx)
+
+P090 按同一空间位置比较实测与模型预测的膜电位变化，P160 则分别在模型和小鼠中比较各自的对照与干预。[P090 · 图6D](https://cdn.elifesciences.org/articles/73046/elife-73046-v3.pdf#page=14) · [P160 · 图8](https://ars.els-cdn.com/content/image/1-s2.0-S0893608023000564-gr8_lrg.jpg)
 
 ![结果写法手绘图。时序叠图、实测与预测散点、组别效应、跨图比膜电容与逐体素评分，并给出可替换的结果段。](docs/figures/writing-results-model-vs-data.png)
 
