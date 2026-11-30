@@ -4,6 +4,12 @@
 
 [使用研究技能](.agents/skills/neuro-model-experiment/SKILL.md) · [浏览 159 篇论文](.agents/skills/neuro-model-experiment/chapters/paper-index.md) · [查看实验设计速查表](.agents/skills/neuro-model-experiment/cheatsheet.md)
 
+## 文献蒸馏流程图
+
+![从文献筛选、PDF 版本核对和逐页提取，到原图对照、逐篇整理与研究技能发布。P090 展示实测与预测的直接比较，P014 展示实测数据如何用于校准模型。](docs/figures/literature-distillation.png)
+
+[可编辑的 Excalidraw 源文件](docs/figures/literature-distillation.excalidraw) · [逐步操作说明](docs/蒸馏流程.md)
+
 ## 先读一篇
 
 如果想用膜电位检验海马 CA1 可塑性模型，可先看 P090。研究将跑动轨迹、平台电位的发生时间和诱导前的膜电位送入模型，再把预测与实际测得的诱导后膜电位变化逐位置比较。图6位于所附 PDF 的第14页。图中的拟合与对新细胞或新诱导的预测是两种不同的检验。[P090 论文记录](.agents/skills/neuro-model-experiment/chapters/papers/p090.md)
