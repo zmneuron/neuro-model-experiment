@@ -41,9 +41,11 @@ def selected(args, records):
 
 def fetch(row):
     target = pdf_path(row)
-    if target.exists():
+    if target is not None and target.exists():
         check_pdf(target, row)
         return "已有此版本"
+    if not row["PDF下载链接"]:
+        raise ValueError("尚无所收版本的公开 PDF 直链，可查发表页 " + row["发表版论文链接"])
     PAPERS.mkdir(exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=PAPERS, suffix=".part", delete=False) as out:
         temp = Path(out.name)
@@ -69,6 +71,8 @@ def fetch(row):
 
 def extract(key, row, marks, mode):
     source = pdf_path(row)
+    if source is None:
+        raise ValueError("尚未取得已核验版本的 PDF，可查发表页 " + row["发表版论文链接"])
     check_pdf(source, row)
     output = WORK / key / (row["SHA256"][:12] + "-" + mode)
     output.mkdir(parents=True, exist_ok=True)
@@ -99,11 +103,17 @@ def verify(records, figures, required):
     pdf_count = 0
     for key, row in records.items():
         path = pdf_path(row)
+        if path is None:
+            if key in required:
+                raise ValueError(f"{key} 尚无已归档版本。{row['发表版论文链接']}")
+            continue
         if path.is_file():
             check_pdf(path, row)
             pdf_count += 1
         elif row["随库示例"] == "是" or key in required:
-            raise ValueError(f"缺少 {key}，可用 fetch --ids {key} 下载")
+            if row["PDF下载链接"]:
+                raise ValueError(f"缺少 {key}，可用 fetch --ids {key} 下载")
+            raise ValueError(f"缺少 {key}，可从发表页取得所列版本并放入 papers/。{row['发表版论文链接']}")
     cards = {p.stem.upper(): p for p in (SKILL / "chapters/papers").glob("*.md")}
     if cards.keys() != records.keys():
         raise ValueError("论文记录集合与清单不一致")
@@ -131,6 +141,9 @@ def verify(records, figures, required):
                     raise ValueError(f"{key} 图页链接指向其他版本")
             elif (card.parent / base).resolve() != pdf_path(row).resolve():
                 raise ValueError(f"{key} 图页链接指向其他文件")
+        if not row["PDF下载链接"] and not actual and figures[key]:
+            plain = re.findall(r"(?:^| · )([^\n·]+?) · PDF 第(\d+)页(?= · |$)", content, re.M)
+            actual = [(label.strip(), int(page)) for label, page in plain]
         if actual != figures[key]:
             raise ValueError(f"{key} 的图页与工作簿不一致")
     documents = list(SKILL.rglob("*.md")) + list((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]
@@ -164,6 +177,15 @@ def main():
         print(f"已生成{len(records)}份论文记录及主题索引")
         return
     keys = selected(args, records)
+    if args.all:
+        if args.action == "fetch":
+            selected_keys = [k for k in keys if records[k]["PDF下载链接"] or
+                             (records[k]["文件名"] and pdf_path(records[k]).is_file())]
+        else:
+            selected_keys = [k for k in keys if records[k]["文件名"]]
+        if len(selected_keys) != len(keys):
+            print(f"{len(keys) - len(selected_keys)} 篇尚无本操作可用的 PDF 版本或直链，发表入口见文献下载清单。")
+        keys = selected_keys
     if args.action == "verify":
         verify(records, figures, set(keys))
         return
