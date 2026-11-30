@@ -119,13 +119,25 @@ def load_evidence(records):
             figs[key].append((str(label), int(p)))
         for key, group in figs.items():
             level = records[key].get("核对层级", "逐图核实")
-            if level not in {"逐图核实", "摘要关联明确"} or bool(group) != (level == "逐图核实"):
+            if level not in {"逐图核实", "摘要关联明确", "摘要复核排除", "摘要神经关联待核"} or bool(group) != (level == "逐图核实"):
                 raise ValueError(f"{key} 核对层级与登记图页不符")
             if studies[key].get("核对层级", level) != level:
                 raise ValueError(f"{key} 总表和清单的核对层级不符")
         return studies, figs
     finally:
         wb.close()
+
+
+def load_method_index(records):
+    """Read paper-specific methods with a stable link to the source catalogue."""
+    notes = {}
+    with (DATA / "模型与实测对照索引.csv").open(encoding="utf-8-sig", newline="") as source:
+        for note in csv.DictReader(source):
+            key = note["编号"]
+            if key in notes or key not in records or note["论文题名"] != records[key]["论文原标题"]:
+                raise ValueError(f"方法索引与总表的编号或题名不一致：{key}")
+            notes[key] = note
+    return notes
 
 
 def check_pdf(path, row):

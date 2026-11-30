@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from urllib.parse import urldefrag
 
-from catalog import SKILL, TOPICS, check_pdf, pdf_path
+from catalog import SKILL, TOPICS, check_pdf, load_method_index, pdf_path
 
 
 def text(value):
@@ -21,7 +21,7 @@ def put(path, value):
         path.write_bytes(data)
 
 
-def paper_note(key, row, study, marks, directory, local):
+def paper_note(key, row, study, marks, directory, local, method=None):
     pdf = pdf_path(row)
     use_local = row["随库示例"] == "是" or (local and pdf is not None and pdf.is_file())
     if use_local:
@@ -43,6 +43,27 @@ def paper_note(key, row, study, marks, directory, local):
     if row["预印本DOI"]:
         article += " · " + link("预印本 DOI", "https://doi.org/" + row["预印本DOI"])
     theme = TOPICS[row["研究方向"]]
+    if method and not marks:
+        scope = method["专题范围"]
+        source = method["本轮方法依据"]
+        edition = (f"{row['PDF版本']}，{row['PDF页数']}页。{copy} · " if copy else "")
+        parts = [
+            f"# {key}　{row['论文原标题']}",
+            f"{row['发表年份']} · {row['期刊或会议']} · {source} · [所属主题](../{theme}.md)",
+            "## 模型与实测怎么联系" if scope == "研究记录" else f"## {scope}",
+            method["模型与实测的逐篇读法"],
+        ]
+        if scope == "研究记录":
+            parts.append("**是否用实测数据估参**　" + method["是否用真实数据估参或训练"])
+            parts.append("**检验数据**　" + method["检验数据与拟合数据的关系"])
+        if source != "作者摘要":
+            parts.append("**原文定位**　" + method["已核图或方法位置"])
+        if scope == "研究记录" and source == "作者摘要":
+            quotation = str(study.get("原文定位或摘要短摘") or "").removeprefix("摘要　").strip()
+            if quotation:
+                parts.append("**作者摘要节选**　" + quotation)
+        parts.append(edition + article + " · [论文索引](../paper-index.md)")
+        return "\n\n".join(parts)
     if row.get("核对层级") == "摘要关联明确":
         detail = text(study["纳入理由"])
         quotation = str(study.get("原文定位或摘要短摘") or "").removeprefix("摘要　").strip()
@@ -75,6 +96,10 @@ def paper_note(key, row, study, marks, directory, local):
     reading = "\n\n**原图读法**　" + text(study["原图读法"]) if study["原图读法"] else ""
     application = "\n\n**用于新研究**　" + text(study["用于新研究"]) if study["用于新研究"] else ""
     edition = (copy or "已核对的" + row["PDF版本"]) + f"（{row['PDF页数']}页）"
+    method_note = ""
+    if method and method["本轮方法依据"] == "本轮核读正文与图":
+        method_note = "\n\n**拟合与检验**　" + method["模型与实测的逐篇读法"] + method["检验数据与拟合数据的关系"]
+        method_note += "\n\n**方法与结果图定位**　" + method["已核图或方法位置"]
     return f"""# {key}　{row['模型']}
 
 {row['论文原标题']}
@@ -93,7 +118,7 @@ def paper_note(key, row, study, marks, directory, local):
 
 - **模型输出**　{text(study['与实测量对应的模型输出'])}
 - **比较办法**　{text(study['实测与模型如何比较'])}
-- **研究结果**　{text(study['主要结论'])}{reading}{application}
+- **研究结果**　{text(study['主要结论'])}{reading}{application}{method_note}
 
 ## 原文定位
 
@@ -106,25 +131,34 @@ def paper_note(key, row, study, marks, directory, local):
 
 
 def build(records, studies, figures, local=False):
+    methods = load_method_index(records)
     chapters = SKILL / "chapters"
     papers = chapters / "papers"
     index = [
         "# 计算神经建模与实验论文索引", "",
-        "编号沿用文献下载清单。按研究主题查看论文，核对层级列注明该条记录依据摘要还是全文图页。", "",
+        "编号沿用文献下载清单。末列标明本轮方法阅读的依据及复核范围。相关资料、待核及排除记录保留原编号。", "",
     ]
     # Theme synthesis is reviewed prose. Regenerate only the member list for each theme.
     for topic, chapter in TOPICS.items():
         group = [(k, r) for k, r in records.items() if r["研究方向"] == topic]
-        index += [f"## {topic}", "", f"{len(group)}篇。参阅[主题方法与实例]({chapter}.md)。", "",
-                  "| 编号 | 题名 | 模型 | 生物实验或复用数据 | 年份 | 核对层级 |", "|---|---|---|---|---|---|"]
+        index += [f"## {topic}", "", f"{len(group)} 条原始记录。参阅[主题方法与实例]({chapter}.md)。", "",
+                  "| 编号 | 题名 | 模型 | 生物实验或复用数据 | 年份 | 方法依据及范围 |", "|---|---|---|---|---|---|"]
         members = []
         for key, row in group:
             filename = key.lower() + ".md"
             ref = f"[{key}](papers/{filename})"
             members.append(ref)
             title = row["论文原标题"].replace("|", "&#124;")
-            index.append(f"| {ref} | {title} | {row['模型']} | {row['生物实验或复用数据']} | {row['发表年份']} | {row.get('核对层级', '逐图核实')} |")
-            put(papers / filename, paper_note(key, row, studies[key], figures[key], papers, local))
+            method = methods.get(key)
+            evidence = row.get("核对层级", "逐图核实")
+            experiment = row["生物实验或复用数据"]
+            if method:
+                evidence = method["本轮方法依据"]
+                if method["专题范围"] != "研究记录":
+                    evidence = method["专题范围"] + " · " + evidence
+                    experiment = method["资料与观察对象"]
+            index.append(f"| {ref} | {title} | {row['模型']} | {experiment} | {row['发表年份']} | {evidence} |")
+            put(papers / filename, paper_note(key, row, studies[key], figures[key], papers, local, method))
         source = chapters / (chapter + ".md")
         before, marker, _ = source.read_text(encoding="utf-8").partition("\n## 本主题收录论文")
         if not marker:

@@ -13,7 +13,7 @@ import requests
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from catalog import CONVERTER, PAPERS, ROOT, SKILL, WORK, check_pdf, load_catalogue, load_evidence, pdf_path
+from catalog import CONVERTER, PAPERS, ROOT, SKILL, WORK, check_pdf, load_catalogue, load_evidence, load_method_index, pdf_path
 from render_skill import build
 
 
@@ -114,6 +114,7 @@ def verify(records, figures, required):
             if row["PDF下载链接"]:
                 raise ValueError(f"缺少 {key}，可用 fetch --ids {key} 下载")
             raise ValueError(f"缺少 {key}，可从发表页取得所列版本并放入 papers/。{row['发表版论文链接']}")
+    methods = load_method_index(records)
     cards = {p.stem.upper(): p for p in (SKILL / "chapters/papers").glob("*.md")}
     if cards.keys() != records.keys():
         raise ValueError("论文记录集合与清单不一致")
@@ -126,6 +127,10 @@ def verify(records, figures, required):
         content = card.read_text(encoding="utf-8")
         if row["论文原标题"] not in content or row["发表版论文链接"] not in content:
             raise ValueError(f"{key} 题名或发表链接不一致")
+        method = methods.get(key)
+        if method and (not figures[key] or method["本轮方法依据"] == "本轮核读正文与图"):
+            if method["模型与实测的逐篇读法"] not in content:
+                raise ValueError(f"{key} 的逐篇读法与方法索引不符")
         actual = []
         for label, angle, plain in LINKS.findall(content):
             base, fragment = urldefrag(angle or plain)
@@ -155,7 +160,7 @@ def verify(records, figures, required):
             local = (path.parent / target).resolve()
             if not local.is_relative_to(ROOT) or not local.exists():
                 raise ValueError(f"{path.name} 的本地链接失效：{target}")
-    print(f"核对通过：{len(records)}篇论文，{sum(map(len, figures.values()))}处图页，本地{pdf_count}份确切版本的 PDF。")
+    print(f"核对通过：{len(records)} 条文献记录，{sum(map(len, figures.values()))}处图页，本地{pdf_count}份确切版本的 PDF。")
 
 
 def main():
