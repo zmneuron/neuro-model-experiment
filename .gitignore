@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+work/
+*.part
+*.inspect.ndjson
+~$*.xlsx
+.DS_Store
+papers/*.pdf
+!papers/PLOS Computational Biology_感知预测误差驱动的隐性运动适应模型_人类伸手视觉旋转扰动与手部位置判断并结合既有数据.pdf
+!papers/PLOS Computational Biology_自然图像自编码约束的视网膜系统辨识网络_小鼠离体视网膜自然影片与色光噪声双光子钙成像并结合既有数据.pdf
+!papers/eLife_权重依赖的双向行为时间尺度突触可塑性模型_小鼠跑台觅水时CA1在体全细胞记录与树突平台电位诱导并结合既有数据.pdf
+!papers/PLOS Computational Biology_脑状态转换的全脑耦合Hopf振荡器模型_睡眠及麻醉与意识障碍人群的功能磁共振和睡眠脑电分期含既有数据.pdf
+!papers/PLOS Computational Biology_海马多地图连续吸引子与逐θ周期地图推断模型_复用大鼠照明线索切换时的CA3群体放电与位置追踪.pdf
