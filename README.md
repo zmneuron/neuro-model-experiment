@@ -2,17 +2,35 @@
 
 本项目以 709 条文献记录为起点，学习怎样把神经科学问题转化为可检验的模型。逐篇梳理模型输出如何与实验观测对齐、哪些数据用于拟合或优化参数、哪些新条件可以检验预测，并从中学习实验设计、模型选择、机制解释与复现方法。写作上，从原文提炼两套可复用的段落框架。方法段交代实验条件、观测量、估参和检验设计，结果段围绕一个问题组织图中对照、定量发现及其适用范围。
 
+[模型与实验的对照流程](#模型怎样拟合并接受实验检验) · [方法部分写作图](#论文方法部分怎么写) · [结果部分写作图](#论文结果部分怎么写)
+
 ## 模型怎样拟合并接受实验检验
 
 ![科研流程图。将实验记录与模型读出对齐，用真实数据估参，在固定参数后检验新条件，并把结果组织为图和段落。](docs/figures/model-data-comparison-fit.png)
 
 [编辑这张 Excalidraw 图](docs/figures/model-data-comparison-fit.excalidraw) · [研究设计与写作指南](.agents/skills/neuro-model-experiment/研究设计与写作.md) · [模型与实测逐篇对照表](data/模型与实测对照索引.csv) · [下载 Excel 工作簿](data/论文总表.xlsx)
 
-**有自己的数据时**，先写清同一个刺激或行为条件下，模型输出对应哪项测量。以 P247 为例，作者用一次盐浓度阶跃下线虫神经元三个部位的钙响应估计四个参数，固定参数后再预测伪随机盐刺激下的响应。结果图既显示模型能跟随响应的时间变化，也显示它高估了刺激后段的峰值。两种条件可分别作为方法和结果的写作范例。[P247 研究记录](.agents/skills/neuro-model-experiment/chapters/papers/p247.md) · [原文图 2、4](https://doi.org/10.1371/journal.pone.0168415)
+**有自己的数据时**，先确定模型输出与哪项测量配对，再区分哪些资料用于估计参数、哪些可以检验预测。可以换一种刺激检验电位或钙响应，也可以留出整场会话比较行为预测，或用另一种实验测量同一生理参数。[P247 · 估参和更换刺激](.agents/skills/neuro-model-experiment/chapters/papers/p247.md) · [P037 · 留出会话](.agents/skills/neuro-model-experiment/chapters/papers/p037.md) · [P159 · 独立测量](.agents/skills/neuro-model-experiment/chapters/papers/p159.md)
 
 **按问题阅读**，可以追问哪种新测量能区分两套机制、多少个细胞构成独立样本、哪里出现预测偏差，以及哪些材料足以复现实验。指南并列展示真实论文中的做法、结果图的安排和可填写的段落。每篇还可记录预设问题以外最值得借鉴的一项设计或发现。[研究设计与写作指南](.agents/skills/neuro-model-experiment/研究设计与写作.md) · [使用研究技能](.agents/skills/neuro-model-experiment/SKILL.md) · [按编号查论文](.agents/skills/neuro-model-experiment/chapters/paper-index.md)
 
 **收录口径**　截至 2026 年 11 月 30 日，709 条原始记录中，690 条归为研究记录，14 条作为相关方法或数据资料，1 条的神经实验关联待核，4 条复核后排除。原编号保留，便于核查。202 条方法说明有正文或原图依据，507 条依据作者摘要。表中单列的正文候选页只供定位，图号与数据用途以已核栏目为准。[逐篇对照表与发表入口](data/模型与实测对照索引.csv)
+
+## 论文方法部分怎么写
+
+研究设计、样本、测量、预处理、分析和统计各有不同的写作任务。图中将段落任务与可替换的句式并排呈现。归纳覆盖六个研究方向。709 条目录记录中，690 条归为研究论文，本轮取得其中 600 篇的正文材料，并按每个方向四篇对读方法段、结果段和图注。[归纳范围与原文定位](.agents/skills/neuro-model-experiment/研究设计与写作.md#归纳范围与原文定位) · [709 条逐篇核对表](data/方法与结果写作核对.csv)
+
+![论文方法部分的通用写法。按研究设计与样本、条件与测量、预处理与指标、分析与模型、统计与复现组织内容，每项附可替换的中文句式。](docs/figures/writing-methods.png)
+
+[可编辑的 Excalidraw 方法图](docs/figures/writing-methods.excalidraw) · [方法段写作说明](.agents/skills/neuro-model-experiment/研究设计与写作.md#方法部分)
+
+## 论文结果部分怎么写
+
+按科学问题组织文字与图表。一个结果段交代比较对象，给出方向、数值和不确定性，并指向能支持判断的面板。图中的线条和散点示范面板布局。
+
+![论文结果部分的通用写法。展示全节顺序、单段写法，以及如何用设计示意、代表性观测、样本量化和扩展检验支撑一个结论。](docs/figures/writing-results.png)
+
+[可编辑的 Excalidraw 结果图](docs/figures/writing-results.excalidraw) · [结果段与图注写作说明](.agents/skills/neuro-model-experiment/研究设计与写作.md#结果部分)
 
 ## 本次补检
 
